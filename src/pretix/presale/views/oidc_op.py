@@ -109,6 +109,9 @@ class AuthorizeView(View):
         try:
             CsrfViewMiddleware(lambda: None)._check_token(request)
         except:
+            if "login-email" in request.POST:
+                # Stale CSRF token, redirect to the form for resubmission
+                return redirect_to_url(request.get_full_path())
             # External request, we prefer GET and will redirect to prevent confusion with our login form
             return redirect_to_url(request.path + '?' + request.POST.urlencode())
         return self._process_auth_request(request, request.GET)

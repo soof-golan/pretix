@@ -168,6 +168,22 @@ def test_authorize_success_with_login(env, client, ssoclient):
 
 
 @pytest.mark.django_db
+def test_authorize_login_with_invalid_csrf_token(env, client, ssoclient):
+    url = f'/bigevents/oauth2/v1/authorize?client_id={ssoclient[0].client_id}&' \
+          f'redirect_uri=https://example.net&' \
+          f'response_type=code&' \
+          f'state=STATE&' \
+          f'scope=openid+profile'
+    r = client.post(url, {
+        'csrfmiddlewaretoken': 'invalid',
+        'login-email': 'john@example.org',
+        'login-password': 'foo',
+    })
+    assert r.status_code == 302
+    assert r.headers['Location'] == url
+
+
+@pytest.mark.django_db
 def test_authorize_success_with_existing_session(env, client, ssoclient):
     r = client.post('/bigevents/account/login', {
         'email': 'john@example.org',
